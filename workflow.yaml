@@ -1,0 +1,73 @@
+version: "1"
+nodes:
+  - id: transform-imports
+    name: Transform wagmi imports
+    type: automatic
+    steps:
+      - name: Rewrite import paths and WagmiConfig import
+        js-ast-grep:
+          js_file: jssg/transform-imports.ts
+          language: tsx
+          include:
+            - "**/*.{ts,tsx,js,jsx}"
+
+  - id: transform-connectors
+    name: Transform wagmi connectors
+    type: automatic
+    depends_on: [transform-imports]
+    steps:
+      - name: Rewrite connector classes to connector functions
+        js-ast-grep:
+          js_file: jssg/transform-connectors.ts
+          language: tsx
+          include:
+            - "**/*.{ts,tsx,js,jsx}"
+
+  - id: transform-config
+    name: Transform wagmi config
+    type: automatic
+    depends_on: [transform-connectors]
+    steps:
+      - name: Rewrite WagmiConfig, configureChains, and createClient
+        js-ast-grep:
+          js_file: jssg/transform-config.ts
+          language: tsx
+          include:
+            - "**/*.{ts,tsx,js,jsx}"
+
+  - id: transform-hooks
+    name: Transform wagmi hooks
+    type: automatic
+    depends_on: [transform-config]
+    steps:
+      - name: Rewrite safe hook renames
+        js-ast-grep:
+          js_file: jssg/transform-hooks.ts
+          language: tsx
+          include:
+            - "**/*.{ts,tsx,js,jsx}"
+
+  - id: transform-query-params
+    name: Transform TanStack Query hook params
+    type: automatic
+    depends_on: [transform-hooks]
+    steps:
+      - name: Move query options under query
+        js-ast-grep:
+          js_file: jssg/transform-query-params.ts
+          language: tsx
+          include:
+            - "**/*.{ts,tsx,js,jsx}"
+
+  - id: ai-edge-cases
+    name: Review wagmi v2 edge cases
+    type: manual
+    depends_on: [transform-query-params]
+    steps:
+      - name: Apply manual AI follow-up guidance
+        ai:
+          prompt: |
+            Read ai-instructions.md in this codemod package and apply its guidance to the target repository.
+
+            Only modify code for patterns that remain after the deterministic transforms.
+            If a change is ambiguous, leave a TODO comment explaining the manual migration needed.

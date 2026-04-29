@@ -1,0 +1,6 @@
+{
+  "name": "wagmi-v1-to-v2",
+  "version": "0.1.0",
+  "engine": "jssg",
+  "workflow": "workflow.yaml"
+}
